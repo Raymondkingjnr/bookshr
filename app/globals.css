@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+/* Design tokens. Add new ones here, then map new names in @theme inline. */
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+
+  --color-red-100: #fee2e2;
+  --color-red-500: #ef4444;
+  --color-red-600: #dc2626;
+  --color-gray-100: #f4f4f5;
+  --color-gray-300: #d4d4d8;
+  --color-gray-500: #71717a;
+  --color-gray-900: #18181b;
+  --color-primary-50: #e8f0ec;
+  --color-primary-500: #2f6b52;
+  --color-primary-600: #214e3c;
+  --color-primary-700: #183a2d;
+  --color-primary-900: #0f241c;
+  --color-cream-50: #faf6f0;
+  --color-cream-100: #f3ece1;
+  --color-accent-100: #fbe4dd;
+  --color-accent-500: #d4573b;
+  --color-accent-700: #a63d26;
+  --color-blue-100: #dbeafe;
+  --color-blue-700: #1d4ed8;
+
+  /* Generated book covers when a listing has no cover photo */
+  --color-cover-ochre: #b8862f;
+  --color-cover-rust: #8b3a2f;
+  --color-cover-teal: #2e6b7c;
+  --color-cover-navy: #3a4a6b;
+  --color-cover-plum: #5a3a5c;
+  --color-cover-mauve: #8a7290;
+  --color-cover-forest: #2f5c4b;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+  --text-5xl: 3rem;
+  --text-6xl: 3.75rem;
+
+  --border-width-default: 1px;
+  --radius-md: 0.5rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary-50: var(--color-primary-50);
+  --color-primary-500: var(--color-primary-500);
+  --color-primary-600: var(--color-primary-600);
+  --color-primary-700: var(--color-primary-700);
+  --color-primary-900: var(--color-primary-900);
+  --color-cream-50: var(--color-cream-50);
+  --color-cream-100: var(--color-cream-100);
+  --color-accent-100: var(--color-accent-100);
+  --color-accent-500: var(--color-accent-500);
+  --color-accent-700: var(--color-accent-700);
+  --color-cover-ochre: var(--color-cover-ochre);
+  --color-cover-rust: var(--color-cover-rust);
+  --color-cover-teal: var(--color-cover-teal);
+  --color-cover-navy: var(--color-cover-navy);
+  --color-cover-plum: var(--color-cover-plum);
+  --color-cover-mauve: var(--color-cover-mauve);
+  --color-cover-forest: var(--color-cover-forest);
+  --font-sans: var(--font-supreme), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+/* Hero: the book image rises into place once on load */
+@keyframes book-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

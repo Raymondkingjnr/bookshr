@@ -1,0 +1,18 @@
+# Generated or vendored — never reformat
+pnpm-lock.yaml
+types/database.types.ts
+next-env.d.ts
+*.tsbuildinfo
+.next/
+out/
+build/
+coverage/
+supabase/.temp/
+
+# Static assets
+public/
+asset/
+
+# Agent skills (yours and installed)
+.agents/
+.claude/
