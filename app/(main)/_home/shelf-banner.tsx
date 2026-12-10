@@ -1,9 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { buttonClass } from "@/components/ui/button";
-import { AuthLink } from "@/features/auth/auth-link";
 import book1 from "@/asset/book1.jpg";
 import book2 from "@/asset/book2.jpeg";
 import book3 from "@/asset/book3.webp";
@@ -49,7 +46,7 @@ export function ShelfBanner() {
               id="shelf-banner-heading"
               className="max-w-xl text-xl leading-[1.08] font-bold tracking-[-0.045em] text-cream-50 sm:text-5xl lg:text-3xl"
             >
-              Your next favourite book might be <span className="text-cream-200">on someone else's shelf.</span>
+              Your next favourite book might be <span className="text-cream-200">on someone else&apos;s shelf.</span>
             </h2>
 
             <p className="mt-6 max-w-md text-base leading-7 text-cream-100/70 sm:text-lg sm:leading-8">

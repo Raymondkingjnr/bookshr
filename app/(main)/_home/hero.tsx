@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, MapPin, Sparkles } from "lucide-react";
+import { ArrowUpRight, MapPin } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
 import { AuthLink } from "@/features/auth/auth-link";
 import { useAvailableBookCount } from "@/features/books/hooks";
