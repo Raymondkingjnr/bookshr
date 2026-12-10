@@ -7,11 +7,11 @@ Audited 2026-12-10 against the repo-harness references for: universal, TypeScrip
 
 ## Top 5 fixes
 
-1. **Put the project under git.** There's no `.git` folder in `bookshr/`. Run `git init`, make a first commit (`.gitignore` already excludes `.env*`) and add a GitHub remote. Branches, checkpoints, CI and PR review all depend on it.
+1. **Push to GitHub.** Git is set up on `main` (2026-12-10) but has no remote. Push it, add the two `NEXT_PUBLIC_SUPABASE_*` repo secrets for CI, and protect `main` (require a PR and a green CI run).
 2. ~~**Fix the scripts.**~~ Done 2026-12-10: `test` → `vitest run`, `test:watch` added, `typecheck` added.
 3. **Version the Supabase schema and RLS.** The schema and policies exist only in the remote project. Run `supabase db pull` to create `supabase/migrations/`, and add `"db:types": "supabase gen types typescript --linked > types/database.types.ts"`.
 4. **Add E2E and visual checks.** Install Playwright and cover login, add book, request swap and place bid at 375px and 1280px, with `@axe-core/playwright` for accessibility. Add an `"e2e"` script.
-5. **Enforce quality on commit and in CI.** Prettier is in (2026-12-10). Still to do: Husky + lint-staged to format and lint staged files, and a GitHub Actions workflow running `pnpm format:check` → `pnpm lint` → `pnpm typecheck` → `pnpm test` → `pnpm build` on every PR.
+5. ~~**Enforce quality on commit and in CI.**~~ Done 2026-12-10: Prettier, Husky + lint-staged pre-commit, and `.github/workflows/ci.yml` (format:check → lint → typecheck → test → build). CI runs once the repo is on GitHub.
 
 Next tier: add `server-only` to server files; validate env and inputs with Zod in an `env.ts`; turn on `noUncheckedIndexedAccess`; add `loading.tsx` to data-heavy routes; replace the boilerplate README; fix the broken skill link (see Other findings).
 
@@ -41,14 +41,14 @@ Next tier: add `server-only` to server files; validate env and inputs with Zod i
 ### Durable state
 
 - [x] `PROGRESS.md` — added this run, seeded with facts found during the audit
-- [ ] Checkpoint commits on a feature branch — needs git (Top fix 1)
+- [x] Checkpoint commits on a feature branch — git on `main`; agents branch off it
 - [x] New sessions read `PROGRESS.md` — imported in `CLAUDE.md`
 
 ### Policy (enforced)
 
 - [x] `.env*` git-ignored — `.gitignore` line `.env*`
-- [ ] Pre-commit hook — none (Top fix 5)
-- [ ] `main` protected with required CI — needs git and a remote (Top fix 1)
+- [x] Pre-commit hook — `.husky/pre-commit` → lint-staged (ESLint --fix + Prettier)
+- [ ] `main` protected with required CI — needs the GitHub remote (Top fix 1)
 - [x] Attempt budget — `AGENTS.md`: max 3 attempts, stop on the same failure twice
 
 ### Verification ladder
@@ -65,7 +65,7 @@ Next tier: add `server-only` to server files; validate env and inputs with Zod i
 
 - [x] Recovery rules — `AGENTS.md`
 - [x] Change receipt — `.harness/change-receipt.md`, required by the Definition of done
-- [ ] Small commits — needs git
+- [x] Small commits — git in place; rule in `AGENTS.md`
 - [x] Harness updates after failures — receipt field `HARNESS UPDATE`
 
 ## TypeScript
@@ -77,7 +77,7 @@ Next tier: add `server-only` to server files; validate env and inputs with Zod i
 - [x] ESLint flat config — `eslint.config.mjs`
 - [?] `no-explicit-any` set to error — comes from `eslint-config-next/typescript`; check the level with `pnpm exec eslint --print-config app/layout.tsx`
 - [ ] `no-floating-promises` — needs type-aware linting (`typescript-eslint` with `parserOptions.projectService`)
-- [x] Prettier — `.prettierrc.json`, `.prettierignore`; pre-commit hook still missing
+- [x] Prettier — `.prettierrc.json`, `.prettierignore`, run on staged files by lint-staged
 - [ ] Zod at boundaries — not installed. Validate route handler input and env vars
 - [ ] Validated `env.ts` — env is read with `process.env.X!` in `lib/supabase/{client,server,proxy}.ts`. Add an `env.ts` that fails fast
 - [x] Path alias — `@/*` → `./*`
@@ -136,10 +136,10 @@ Next tier: add `server-only` to server files; validate env and inputs with Zod i
 
 ## Git and CI
 
-- [ ] Git repository — Top fix 1
-- [ ] CI workflow — Top fix 5
-- [ ] PR template with change-receipt sections — add `.github/pull_request_template.md` after git
-- [ ] Dependabot/Renovate — add after git
+- [x] Git repository — on `main`; no remote yet (Top fix 1)
+- [x] CI workflow — `.github/workflows/ci.yml`
+- [x] PR template with change-receipt sections — `.github/pull_request_template.md`
+- [x] Dependabot — `.github/dependabot.yml` (weekly npm, grouped minor/patch; monthly Actions)
 - [x] Push, force-push and release rules — `AGENTS.md`
 
 ## Other findings

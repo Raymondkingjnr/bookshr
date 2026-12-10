@@ -31,7 +31,8 @@ Project conventions live in `.claude/skills/bookshr-conventions/SKILL.md`. Read 
 - dev: `pnpm dev`
 - format: `pnpm format` (check only: `pnpm format:check`)
 - lint: `pnpm lint`
-- typecheck: `pnpm typecheck`
+- typecheck: `pnpm typecheck` (runs `next typegen` first so route types exist)
+- pre-commit: Husky runs lint-staged (ESLint --fix + Prettier on staged files); CI (`.github/workflows/ci.yml`) runs format:check → lint → typecheck → test → build
 - test: `pnpm test` (runs once; focused: `pnpm test __tests__/app/books.test.tsx`). Watch mode for humans: `pnpm test:watch`; agents never use it
 - e2e: MISSING — see `.harness/CHECKLIST.md`
 - build: `pnpm build`
@@ -66,7 +67,7 @@ installing or upgrading packages · any Supabase schema, RLS or policy change ·
 
 ## Never
 
-deploy to production · run SQL against the remote Supabase project without approval · publish content · delete data · read or print `.env.local` values · force-push · disable tests or lint rules to make them pass · use `alert()`
+deploy to production · run SQL against the remote Supabase project without approval · publish content · delete data · read or print `.env.local` values · force-push · skip hooks with `--no-verify` · disable tests or lint rules to make them pass · use `alert()`
 
 ## Stack skills
 
