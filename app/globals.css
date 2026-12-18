@@ -24,6 +24,10 @@
   --color-accent-700: #a63d26;
   --color-blue-100: #dbeafe;
   --color-blue-700: #1d4ed8;
+  --color-whatsapp-50: #e7f8ee;
+  --color-whatsapp-100: #d0f1dc;
+  --color-whatsapp-300: #9fdfb8;
+  --color-whatsapp-700: #0f7a3d;
 
   /* Generated book covers when a listing has no cover photo */
   --color-cover-ochre: #b8862f;
@@ -61,6 +65,10 @@
   --color-accent-100: var(--color-accent-100);
   --color-accent-500: var(--color-accent-500);
   --color-accent-700: var(--color-accent-700);
+  --color-whatsapp-50: var(--color-whatsapp-50);
+  --color-whatsapp-100: var(--color-whatsapp-100);
+  --color-whatsapp-300: var(--color-whatsapp-300);
+  --color-whatsapp-700: var(--color-whatsapp-700);
   --color-cover-ochre: var(--color-cover-ochre);
   --color-cover-rust: var(--color-cover-rust);
   --color-cover-teal: var(--color-cover-teal);
@@ -86,5 +94,15 @@ body {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Hero: connector lines draw from the CTA down to the books (paths use pathLength="1") */
+@keyframes connector-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
   }
 }

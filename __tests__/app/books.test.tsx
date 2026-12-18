@@ -155,8 +155,25 @@ describe("Single book page", () => {
     expect(booksApi.placeBid).not.toHaveBeenCalled();
   });
 
+  it("signed in without a WhatsApp number: asks for one instead of showing the bid form", async () => {
+    signIn();
+    vi.mocked(booksApi.getBook).mockResolvedValue(auction({ highest_bid: 2500, bid_count: 1 }));
+    renderWithQuery(<BookDetail />);
+    expect(await screen.findByText(/Add a WhatsApp number to your profile to bid/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Add WhatsApp number" }).getAttribute("href")).toBe("/profile");
+    expect(screen.queryByLabelText(/Your bid/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Place bid" })).toBeNull();
+    expect(booksApi.placeBid).not.toHaveBeenCalled();
+  });
+
   it("signed in: places a bid above the highest", async () => {
     signIn();
+    vi.mocked(profilesApi.getProfile).mockResolvedValue({
+      id: "u1",
+      full_name: "Ada Obi",
+      state: "Lagos",
+      phone_number: "0803 111 2222",
+    } as never);
     vi.mocked(booksApi.getBook).mockResolvedValue(auction({ highest_bid: 2500, bid_count: 1 }));
     vi.mocked(booksApi.placeBid).mockResolvedValue();
     renderWithQuery(<BookDetail />);
@@ -186,6 +203,80 @@ describe("Single book page", () => {
     expect(screen.queryByRole("button", { name: "Withdraw listing" })).toBeNull();
   });
 
+  it("owner of an available auction that ended with no bids can still withdraw it", async () => {
+    signIn("Lagos", "owner");
+    vi.mocked(booksApi.getBook).mockResolvedValue(
+      auction({
+        auction_ends_at: "2020-01-01T00:00:00Z",
+        auction_closed_at: "2020-01-01T00:01:00Z",
+        auction_is_live: false,
+      }),
+    );
+    vi.mocked(booksApi.withdrawBook).mockResolvedValue();
+    renderWithQuery(<BookDetail />);
+    expect(await screen.findByText("Auction ended")).toBeTruthy();
+    expect(screen.getByText(/ended with no bids/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Withdraw listing" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm withdraw" }));
+    await waitFor(() => expect(booksApi.withdrawBook).toHaveBeenCalledWith("b1"));
+    expect(toast.success).toHaveBeenCalledWith("Listing withdrawn");
+  });
+
+  it("readers don't see Withdraw on an ended auction with no bids", async () => {
+    signIn("Lagos", "u9");
+    vi.mocked(booksApi.getBook).mockResolvedValue(
+      auction({ auction_ends_at: "2020-01-01T00:00:00Z", auction_is_live: false }),
+    );
+    renderWithQuery(<BookDetail />);
+    expect(await screen.findByText("Auction ended")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Withdraw listing" })).toBeNull();
+  });
+
+  it("owner of a sold auction can message the winner on WhatsApp", async () => {
+    signIn("Lagos", "owner");
+    vi.mocked(profilesApi.getProfile).mockImplementation(async (id) =>
+      id === "w1"
+        ? ({ id, full_name: "Bola Ade", phone_number: "0802 000 1111" } as never)
+        : ({ id, full_name: "Ada Obi", state: "Lagos" } as never),
+    );
+    vi.mocked(booksApi.getBook).mockResolvedValue(
+      auction({
+        status: "sold",
+        auction_is_live: false,
+        winner_id: "w1",
+        winning_bid: 3000,
+        highest_bid: 3000,
+        bid_count: 2,
+      }),
+    );
+    renderWithQuery(<BookDetail />);
+    expect(await screen.findByText("Won by Bola Ade")).toBeTruthy();
+    const link = screen.getByRole("link", { name: "Message the winner on WhatsApp" });
+    expect(link.getAttribute("href")).toMatch(/^https:\/\/wa\.me\/2348020001111\?text=/);
+    expect(decodeURIComponent(link.getAttribute("href")!)).toContain('you won my auction for "Things Fall Apart"');
+  });
+
+  it("winner of a sold auction is told they won", async () => {
+    signIn("Lagos", "w1");
+    vi.mocked(booksApi.getBook).mockResolvedValue(
+      auction({ status: "sold", auction_is_live: false, winner_id: "w1", winning_bid: 3000, bid_count: 1 }),
+    );
+    renderWithQuery(<BookDetail />);
+    expect(await screen.findByText("You won this auction")).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Message the winner on WhatsApp" })).toBeNull();
+  });
+
+  it("other readers don't see the auction result box", async () => {
+    signIn("Lagos", "u9");
+    vi.mocked(booksApi.getBook).mockResolvedValue(
+      auction({ status: "sold", auction_is_live: false, winner_id: "w1", winning_bid: 3000, bid_count: 1 }),
+    );
+    renderWithQuery(<BookDetail />);
+    expect(await screen.findByText("Sold", { selector: "p" })).toBeTruthy();
+    expect(screen.queryByText("You won this auction")).toBeNull();
+    expect(screen.queryByText(/Won by/)).toBeNull();
+  });
+
   it("signed out: Request swap sends to sign in", async () => {
     pathname = "/books/b1";
     vi.mocked(booksApi.getBook).mockResolvedValue(book());
@@ -194,6 +285,31 @@ describe("Single book page", () => {
       "/login?next=%2Fbooks%2Fb1",
     );
     expect(exchangesApi.requestSwap).not.toHaveBeenCalled();
+  });
+
+  it("signed in: links to the owner's WhatsApp with the book in the message", async () => {
+    signIn();
+    vi.mocked(profilesApi.getProfile).mockImplementation(async (id) =>
+      id === "owner" ? ({ id, phone_number: "0801 234 5678" } as never) : ({ id, state: "Lagos" } as never),
+    );
+    vi.mocked(booksApi.getBook).mockResolvedValue(book());
+    vi.mocked(booksApi.getMyBooks).mockResolvedValue([]);
+    vi.mocked(exchangesApi.getMyPendingRequest).mockResolvedValue(null);
+    renderWithQuery(<BookDetail />);
+    const link = await screen.findByRole("link", { name: "Chat with owner on WhatsApp" });
+    expect(link.getAttribute("href")).toBe(
+      `https://wa.me/2348012345678?text=${encodeURIComponent('Hi, I\'m interested in your book "Things Fall Apart" on Bookshr.')}`,
+    );
+  });
+
+  it("signed out: the WhatsApp link sends to sign in", async () => {
+    pathname = "/books/b1";
+    vi.mocked(booksApi.getBook).mockResolvedValue(book());
+    renderWithQuery(<BookDetail />);
+    expect((await screen.findByRole("link", { name: "Sign in to chat on WhatsApp" })).getAttribute("href")).toBe(
+      "/login?next=%2Fbooks%2Fb1",
+    );
+    expect(profilesApi.getProfile).not.toHaveBeenCalled();
   });
 
   it("signed in: requests a swap offering one of my available swap books", async () => {
@@ -253,6 +369,6 @@ describe("Profile page", () => {
     vi.mocked(booksApi.getMyBooks).mockResolvedValue([book({ owner_id: "u1", status: "withdrawn" })]);
     renderWithQuery(<ProfileView />);
     expect(await screen.findByRole("heading", { name: "Things Fall Apart" })).toBeTruthy();
-    expect(screen.getByText("withdrawn")).toBeTruthy();
+    expect(screen.getByText("Withdrawn")).toBeTruthy();
   });
 });

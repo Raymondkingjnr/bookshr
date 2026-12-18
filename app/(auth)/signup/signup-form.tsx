@@ -64,6 +64,9 @@ export function SignupForm() {
             autoComplete="tel"
             maxLength={20}
             placeholder="0801 234 5678"
+            pattern="\+?[0-9 \-]{7,20}"
+            title="Digits only, e.g. 0801 234 5678"
+            required
           />
         </div>
 

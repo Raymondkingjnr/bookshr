@@ -85,7 +85,8 @@ describe("Owner swap requests", () => {
     signIn("owner");
     vi.mocked(exchangesApi.getBookRequests).mockResolvedValueOnce([request({})]);
     vi.mocked(exchangesApi.getBookRequests).mockResolvedValue([
-      request({ status: "accepted", due_at: "2026-12-10T10:00:00Z" }),
+      // A freshly accepted swap is due in the future (a past date would show "Overdue").
+      request({ status: "accepted", due_at: "2099-12-10T10:00:00Z" }),
     ]);
     vi.mocked(exchangesApi.respondToSwap).mockResolvedValue();
     renderWithQuery(<BookDetail />);
@@ -97,6 +98,9 @@ describe("Owner swap requests", () => {
     expect(toast.success).toHaveBeenCalledWith("Swap accepted");
     expect(await screen.findByText("Accepted")).toBeTruthy();
     expect(screen.getByText("0801 234 5678")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Message on WhatsApp" }).getAttribute("href")).toMatch(
+      /^https:\/\/wa\.me\/2348012345678\?text=Hi%20Bola%20Ade/,
+    );
     expect(screen.queryByText("1 pending")).toBeNull();
   });
 
@@ -133,5 +137,96 @@ describe("Owner swap requests", () => {
     expect(await screen.findByRole("link", { name: "Request swap" })).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Swap requests" })).toBeNull();
     expect(exchangesApi.getBookRequests).not.toHaveBeenCalled();
+  });
+});
+
+describe("Active swap: overdue and mark as returned", () => {
+  const onExchange = { ...book, status: "on_exchange" } as BookListing;
+  const PAST = "2026-01-01T10:00:00Z";
+  const FUTURE = "2099-01-01T10:00:00Z";
+
+  it("a party to an overdue swap sees Overdue and can mark it returned after confirming", async () => {
+    signIn("u1");
+    vi.mocked(booksApi.getBook).mockResolvedValue(onExchange);
+    vi.mocked(exchangesApi.getActiveSwap).mockResolvedValue({ id: "ex1", due_at: PAST });
+    vi.mocked(exchangesApi.completeSwap).mockResolvedValue();
+    renderWithQuery(<BookDetail />);
+
+    expect(await screen.findByText("Overdue")).toBeTruthy();
+    expect(screen.getByText(/Was due back/)).toBeTruthy();
+    expect(exchangesApi.getActiveSwap).toHaveBeenCalledWith("b1");
+
+    fireEvent.click(screen.getByRole("button", { name: "Mark as returned" }));
+    expect(screen.getByText(/Both books in this swap will be available again/)).toBeTruthy();
+    expect(exchangesApi.completeSwap).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Confirm returned" }));
+
+    await waitFor(() => expect(vi.mocked(exchangesApi.completeSwap).mock.calls[0][0]).toBe("ex1"));
+    expect(toast.success).toHaveBeenCalledWith("Marked as returned. Both books are available again.");
+  });
+
+  it("before the due date shows when it's due, not Overdue", async () => {
+    signIn("u1");
+    vi.mocked(booksApi.getBook).mockResolvedValue(onExchange);
+    vi.mocked(exchangesApi.getActiveSwap).mockResolvedValue({ id: "ex1", due_at: FUTURE });
+    renderWithQuery(<BookDetail />);
+
+    expect(await screen.findByText(/^Due back/)).toBeTruthy();
+    expect(screen.queryByText("Overdue")).toBeNull();
+    expect(screen.getByRole("button", { name: "Mark as returned" })).toBeTruthy();
+  });
+
+  it("cancelling the confirm makes no API call", async () => {
+    signIn("u1");
+    vi.mocked(booksApi.getBook).mockResolvedValue(onExchange);
+    vi.mocked(exchangesApi.getActiveSwap).mockResolvedValue({ id: "ex1", due_at: PAST });
+    renderWithQuery(<BookDetail />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Mark as returned" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByRole("button", { name: "Mark as returned" })).toBeTruthy();
+    expect(exchangesApi.completeSwap).not.toHaveBeenCalled();
+  });
+
+  it("toasts a failure such as the swap already being completed", async () => {
+    signIn("u1");
+    vi.mocked(booksApi.getBook).mockResolvedValue(onExchange);
+    vi.mocked(exchangesApi.getActiveSwap).mockResolvedValue({ id: "ex1", due_at: PAST });
+    vi.mocked(exchangesApi.completeSwap).mockRejectedValue(new Error("Only active exchanges can be completed"));
+    renderWithQuery(<BookDetail />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Mark as returned" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm returned" }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Only active exchanges can be completed"));
+  });
+
+  it("readers outside the swap just see that the book is on exchange", async () => {
+    signIn("u9");
+    vi.mocked(booksApi.getBook).mockResolvedValue(onExchange);
+    vi.mocked(exchangesApi.getActiveSwap).mockResolvedValue(null);
+    renderWithQuery(<BookDetail />);
+
+    expect(await screen.findByText(/currently on exchange/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Mark as returned" })).toBeNull();
+  });
+
+  it("signed-out visitors don't query the swap", async () => {
+    vi.mocked(booksApi.getBook).mockResolvedValue(onExchange);
+    renderWithQuery(<BookDetail />);
+    expect(await screen.findByText(/currently on exchange/)).toBeTruthy();
+    expect(exchangesApi.getActiveSwap).not.toHaveBeenCalled();
+  });
+
+  it("the owner's accepted request shows Overdue once the due date passes", async () => {
+    signIn("owner");
+    vi.mocked(booksApi.getBook).mockResolvedValue(onExchange);
+    vi.mocked(exchangesApi.getActiveSwap).mockResolvedValue({ id: "ex1", due_at: PAST });
+    vi.mocked(exchangesApi.getBookRequests).mockResolvedValue([request({ status: "accepted", due_at: PAST })]);
+    renderWithQuery(<BookDetail />);
+
+    const card = (await screen.findByRole("heading", { name: "Purple Hibiscus" })).closest("li")!;
+    expect(within(card).getByText("Overdue")).toBeTruthy();
+    expect(within(card).queryByText("Accepted")).toBeNull();
+    expect(within(card).getByText(/Was due back/)).toBeTruthy();
   });
 });

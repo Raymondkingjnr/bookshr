@@ -5,7 +5,14 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { COVER_MAX_BYTES, COVER_TYPES } from "@/features/books/api";
 
-export function CoverPicker({ file, onChange }: { file: File | null; onChange: (file: File | null) => void }) {
+type CoverPickerProps = {
+  file: File | null;
+  onChange: (file: File | null) => void;
+  /** The saved cover when editing; shown until a new image is picked. */
+  currentUrl?: string | null;
+};
+
+export function CoverPicker({ file, onChange, currentUrl }: CoverPickerProps) {
   const [error, setError] = useState<string>();
   const preview = useMemo(() => (file ? URL.createObjectURL(file) : undefined), [file]);
   useEffect(
@@ -40,8 +47,14 @@ export function CoverPicker({ file, onChange }: { file: File | null; onChange: (
       {(a11y) => (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="relative flex aspect-[3/4] w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-gray-200 bg-gray-50">
-            {preview ? (
-              <Image src={preview} alt="Book cover preview" fill unoptimized className="object-cover" />
+            {preview || currentUrl ? (
+              <Image
+                src={preview ?? currentUrl!}
+                alt={preview ? "Book cover preview" : "Current book cover"}
+                fill
+                unoptimized
+                className="object-cover"
+              />
             ) : (
               <div className="flex flex-col items-center gap-2 text-gray-400">
                 <BookOpen className="size-8" strokeWidth={1.3} />
@@ -52,14 +65,16 @@ export function CoverPicker({ file, onChange }: { file: File | null; onChange: (
 
           <div className="flex flex-1 flex-col items-start gap-2">
             <div>
-              <p className="text-sm font-medium text-gray-800">{file ? file.name : "Upload your book cover"}</p>
+              <p className="text-sm font-medium text-gray-800">
+                {file ? file.name : currentUrl ? "Current cover" : "Upload your book cover"}
+              </p>
               <p className="mt-1 text-xs text-gray-500">A clear cover image helps readers recognize your book.</p>
             </div>
 
             <div className="flex items-center gap-2">
               <label className="hover:border-primary-400 inline-flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 shadow-sm transition hover:bg-primary-50">
                 <ImagePlus className="size-4" />
-                {file ? "Change image" : "Choose image"}
+                {file || currentUrl ? "Change image" : "Choose image"}
                 <input
                   id="cover"
                   type="file"

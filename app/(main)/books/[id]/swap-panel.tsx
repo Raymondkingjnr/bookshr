@@ -7,6 +7,7 @@ import { AuthLink } from "@/features/auth/auth-link";
 import type { BookListing } from "@/features/books/api";
 import { LoadError } from "@/features/books/book-grid";
 import { useMyBooks } from "@/features/books/hooks";
+import { ActiveSwap } from "@/features/exchanges/active-swap";
 import { useCancelSwap, useMyPendingRequest, useRequestSwap } from "@/features/exchanges/hooks";
 import { OwnerActions } from "./owner-actions";
 
@@ -20,14 +21,16 @@ export function SwapPanel({ book, isOwner, userId }: { book: BookListing; isOwne
   );
 
   if (book.status === "on_exchange") {
+    const note = (
+      <p className="mt-3 text-sm font-medium text-gray-900">
+        {isOwner ? "Your book is on exchange." : "This book is currently on exchange. Check back later."}
+      </p>
+    );
     return (
       <div>
         {terms}
-        <p className="mt-3 text-sm font-medium text-gray-900">
-          {isOwner
-            ? "Your book is on exchange. See the accepted request below."
-            : "This book is currently on exchange. Check back later."}
-        </p>
+        {/* The swap's two parties get the due date and "Mark as returned"; RLS hides the swap from everyone else. */}
+        {userId ? <ActiveSwap bookId={book.id!} fallback={note} /> : note}
       </div>
     );
   }

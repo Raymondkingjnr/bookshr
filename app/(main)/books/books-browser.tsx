@@ -108,7 +108,7 @@ export function BooksBrowser() {
             label="State"
             icon={<MapPin />}
             value={effective.state ?? ""}
-            onChange={(e) => update({ state: e.currentTarget.value })}
+            onValueChange={(state) => update({ state })}
             disabled={!user}
           >
             <option value="">{user ? "All states" : "Sign in to filter by state"}</option>

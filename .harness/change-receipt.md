@@ -1,14 +1,11 @@
 # Change receipt
 
-Fill this at the end of every run. It records what can be proven, not what was attempted.
-
 ```
-OBJECTIVE:
-CHANGED:          <files / behaviour>
-VERIFIED:         <command → result, for each ladder step run>
-NOT VERIFIED:     <what couldn't be checked and why>
-DECISIONS:        <choice — reason>
-RISKS:            <anything noticed out of scope, edge cases not covered>
-APPROVAL NEEDED:  <push, migration, deploy, …>
-HARNESS UPDATE:   <rule/check/map entry that would have prevented a failure in this run, if any>
+OBJECTIVE:        Put the coming-soon experience on /clubs and restore /books browsing.
+CHANGED:          components/ui/select.tsx; app/(main)/books/books-browser.tsx; PROGRESS.md
+VERIFIED:         Not run. `pnpm` fails with `ERROR: SecItemCopyMatching failed -50`.
+NOT VERIFIED:     Format, lint, typecheck, tests, build, and browser/responsive inspection.
+DECISIONS:        Added a custom white dropdown panel with selected state, keyboard opening, and shared form integration.
+RISKS:            Pre-existing unrelated working-tree changes were left untouched.
+APPROVAL NEEDED:  None.
 ```

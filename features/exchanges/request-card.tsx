@@ -1,8 +1,9 @@
-import { CalendarDays, Mail, MapPin, Phone } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { CalendarDays, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Button, buttonClass } from "@/components/ui/button";
 import { BookCover } from "@/features/books/book-cover";
-import { formatDateTime, initials } from "@/lib/format";
+import { formatDateTime, initials, whatsappUrl } from "@/lib/format";
 import type { BookRequest } from "./api";
+import { isSwapOverdue } from "./rules";
 import { useRespondToSwap } from "./hooks";
 
 const STATUS: Record<BookRequest["status"], { label: string; className: string }> = {
@@ -19,7 +20,15 @@ export function RequestCard({ request }: { request: BookRequest }) {
   const name = requester?.full_name ?? "A reader";
   const busy = (accept: boolean) => respond.isPending && respond.variables?.accept === accept;
   const answer = (accept: boolean) => respond.mutate({ exchangeId: request.id, accept });
-  const badge = STATUS[status];
+  const overdue = status === "accepted" && isSwapOverdue(request.due_at);
+  const badge = overdue ? { label: "Overdue", className: "bg-red-100 text-red-600" } : STATUS[status];
+  const chat =
+    status === "accepted" &&
+    requester?.phone_number &&
+    whatsappUrl(
+      requester.phone_number,
+      `Hi ${name}, I've accepted your Bookshr swap request. When and where can we meet for the handover?`,
+    );
 
   return (
     <li className="bg-(var(--background)) flex min-w-0 gap-3 rounded-xl p-3 shadow-md sm:gap-5 sm:p-5">
@@ -95,11 +104,24 @@ export function RequestCard({ request }: { request: BookRequest }) {
             )}
           </div>
         )}
+        {chat && (
+          <a
+            href={chat}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={buttonClass("whatsapp", "self-stretch sm:self-start")}
+          >
+            <MessageCircle aria-hidden className="size-4" />
+            Message on WhatsApp
+          </a>
+        )}
 
         <div className="flex min-w-0 flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="min-w-0 text-xs text-gray-500">
             Requested {formatDateTime(request.created_at)}
-            {status === "accepted" && request.due_at && ` · Due back ${formatDateTime(request.due_at)}`}
+            {status === "accepted" &&
+              request.due_at &&
+              ` · ${overdue ? "Was due back" : "Due back"} ${formatDateTime(request.due_at)}`}
           </p>
           {status === "pending" && (
             <div className="flex w-full gap-2 sm:w-auto">

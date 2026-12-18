@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Logo } from "@/components/logo";
 import { AuthLink } from "@/features/auth/auth-link";
 import { useSignOut } from "@/features/auth/hooks";
+import { NotificationBell } from "@/features/notifications/notification-bell";
 import { useMyProfile } from "@/features/profiles/hooks";
 import { initials } from "@/lib/format";
 
@@ -118,7 +119,7 @@ export function SiteHeader() {
           />
         </form>
 
-        <div className="ml-auto flex items-center gap-3 lg:ml-0">
+        <div className="ml-auto flex items-center gap-2 sm:gap-3 lg:ml-0">
           {/* AuthLink reads the URL, which dynamic routes can't prerender; the fallback still works because the proxy guards /books/new. */}
           <Suspense
             fallback={
@@ -135,7 +136,10 @@ export function SiteHeader() {
           {isResolving ? (
             <span aria-hidden className="size-9 animate-pulse rounded-full bg-gray-100" />
           ) : user ? (
-            <AccountMenu label={initials(profile?.full_name ?? user.email ?? "?")} />
+            <>
+              <NotificationBell userId={user.id} />
+              <AccountMenu label={initials(profile?.full_name ?? user.email ?? "?")} />
+            </>
           ) : (
             <Link
               href="/login"

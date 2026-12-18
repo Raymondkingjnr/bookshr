@@ -20,6 +20,10 @@ export function useMyProfile() {
   return { ...query, user, isResolving: userPending || (!!user && query.isPending) };
 }
 
+/** Another user's profile (e.g. a book's owner). RLS returns nothing while signed out, so pass undefined then. */
+export const useProfile = (userId: string | undefined) =>
+  useQuery({ queryKey: profileKeys.detail(userId ?? ""), queryFn: () => getProfile(userId!), enabled: !!userId });
+
 export function useUpdateProfile(userId: string) {
   const qc = useQueryClient();
   return useMutation({

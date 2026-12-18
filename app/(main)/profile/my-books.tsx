@@ -5,6 +5,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { BookCard } from "@/features/books/book-card";
 import { BookSkeletons, LoadError } from "@/features/books/book-grid";
 import { useMyBooks } from "@/features/books/hooks";
+import { BookActions } from "./book-actions";
 
 export function BookStats({ userId }: { userId: string }) {
   const { data } = useMyBooks(userId);
@@ -16,6 +17,8 @@ export function BookStats({ userId }: { userId: string }) {
     </p>
   );
 }
+
+const STATUS_BADGE = { on_exchange: "On exchange", withdrawn: "Withdrawn", sold: "Sold" } as const;
 
 export function MyBooks({ userId }: { userId: string }) {
   const { data, isPending, isError, refetch } = useMyBooks(userId);
@@ -53,13 +56,16 @@ export function MyBooks({ userId }: { userId: string }) {
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
           {data.map((book) => (
-            <div key={book.id} className="relative">
-              <BookCard book={book} />
-              {(book.status === "withdrawn" || book.status === "sold") && (
-                <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-gray-900/85 px-2.5 py-1 text-[10px] font-semibold text-white capitalize">
-                  {book.status}
-                </span>
-              )}
+            <div key={book.id} className="flex flex-col gap-2">
+              <div className="relative flex-1 [&>a]:h-full">
+                <BookCard book={book} />
+                {book.status && book.status !== "available" && (
+                  <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-gray-900/85 px-2.5 py-1 text-[10px] font-semibold text-white">
+                    {STATUS_BADGE[book.status]}
+                  </span>
+                )}
+              </div>
+              <BookActions book={book} />
             </div>
           ))}
         </div>

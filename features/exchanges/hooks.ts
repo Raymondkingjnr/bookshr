@@ -1,12 +1,21 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { bookKeys } from "@/features/books/hooks";
-import { cancelSwap, getBookRequests, getMyPendingRequest, requestSwap, respondToSwap } from "./api";
+import {
+  cancelSwap,
+  completeSwap,
+  getActiveSwap,
+  getBookRequests,
+  getMyPendingRequest,
+  requestSwap,
+  respondToSwap,
+} from "./api";
 
 export const exchangeKeys = {
   all: ["exchanges"] as const,
   pending: (bookId: string, userId: string) => [...exchangeKeys.all, "pending", bookId, userId] as const,
   forBook: (bookId: string) => [...exchangeKeys.all, "book", bookId] as const,
+  active: (bookId: string) => [...exchangeKeys.all, "active", bookId] as const,
 };
 
 export const useMyPendingRequest = (bookId: string, userId: string | undefined) =>
@@ -54,6 +63,27 @@ export function useRespondToSwap() {
       toast.success(accept ? "Swap accepted" : "Request rejected");
     },
     // A stale list (e.g. the requester cancelled meanwhile) refreshes so the real status shows.
+    onError: (e: Error) => {
+      qc.invalidateQueries({ queryKey: exchangeKeys.all });
+      toast.error(e.message);
+    },
+  });
+}
+
+/** The accepted swap this book is in, for the swap's two parties (null for anyone else). */
+export const useActiveSwap = (bookId: string, enabled = true) =>
+  useQuery({ queryKey: exchangeKeys.active(bookId), queryFn: () => getActiveSwap(bookId), enabled });
+
+export function useCompleteSwap() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: completeSwap,
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: exchangeKeys.all });
+      // Both books in the swap go back to available.
+      qc.invalidateQueries({ queryKey: bookKeys.all });
+      toast.success("Marked as returned. Both books are available again.");
+    },
     onError: (e: Error) => {
       qc.invalidateQueries({ queryKey: exchangeKeys.all });
       toast.error(e.message);

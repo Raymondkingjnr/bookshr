@@ -136,3 +136,32 @@ export async function withdrawBook(id: string) {
   const { error } = await createClient().from("books").update({ status: "withdrawn" }).eq("id", id);
   if (error) throw error;
 }
+
+/** The fields an owner may change from their profile. Status can only go from withdrawn back to available. */
+export type BookUpdate = Pick<
+  Database["public"]["Tables"]["books"]["Update"],
+  "title" | "author" | "description" | "cover_url" | "auction_ends_at"
+> & { status?: "available" };
+
+export async function updateBook(id: string, changes: BookUpdate) {
+  let query = createClient().from("books").update(changes).eq("id", id);
+  // Guard the one allowed status change in the query itself, not just in the UI.
+  if (changes.status) query = query.eq("status", "withdrawn");
+  const { data, error } = await query.select("id");
+  if (error) throw error;
+  // RLS (or the status guard) filters the row out silently instead of erroring.
+  if (!data.length) throw new Error("This book couldn't be updated. Refresh the page and try again.");
+}
+
+export async function deleteBook(id: string) {
+  const { data, error } = await createClient()
+    .from("books")
+    .delete()
+    .eq("id", id)
+    .eq("status", "withdrawn")
+    .select("id");
+  // 23503: other rows (e.g. past swaps) still point at this book.
+  if (error?.code === "23503") throw new Error("This book has swap or bid history, so it can't be deleted.");
+  if (error) throw error;
+  if (!data.length) throw new Error("Only withdrawn books can be deleted.");
+}

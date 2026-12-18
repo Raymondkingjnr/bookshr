@@ -16,7 +16,13 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
   </QueryClientProvider>
 );
 
-const signUpInput = { fullName: "Ada Obi", email: "ada@x.com", password: "password1", state: "Lagos" as const };
+const signUpInput = {
+  fullName: "Ada Obi",
+  email: "ada@x.com",
+  password: "password1",
+  state: "Lagos" as const,
+  phone: "08012345678",
+};
 
 beforeEach(() => vi.clearAllMocks());
 

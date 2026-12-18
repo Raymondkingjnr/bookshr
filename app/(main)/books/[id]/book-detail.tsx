@@ -85,7 +85,7 @@ export function BookDetail() {
           {book.status === "withdrawn" ? (
             <p className="text-sm text-gray-500">This listing has been withdrawn by its owner.</p>
           ) : book.listing_type === "auction" ? (
-            <AuctionPanel book={book} isOwner={isOwner} signedIn={!!user} />
+            <AuctionPanel book={book} isOwner={isOwner} userId={user?.id} />
           ) : (
             <SwapPanel book={book} isOwner={isOwner} userId={user?.id} />
           )}
@@ -99,7 +99,7 @@ export function BookDetail() {
             </section>
           )}
 
-          <Lister book={book} />
+          <Lister book={book} userId={user?.id} />
         </div>
       </div>
 

@@ -22,9 +22,12 @@ export function AddBookForm() {
 
   const createBook = useCreateBook();
   const { data: profile } = useMyProfile();
+  const hasWhatsapp = Boolean(profile?.phone_number?.trim());
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+
+    if (!hasWhatsapp) return;
 
     const form = new FormData(e.currentTarget);
     const text = (name: string) => String(form.get(name) ?? "").trim();
@@ -149,16 +152,32 @@ export function AddBookForm() {
       </div>
 
       {/* Footer */}
-      <div className="flex flex-col gap-3 border-t border-gray-100 bg-gray-50/70 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-        <div className="flex items-center gap-2 text-xs text-gray-500">
+      <div className="flex flex-col gap-4 border-t border-gray-100 bg-gray-50/70 px-4 py-5 min-[420px]:px-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <div className="flex items-start gap-2 text-xs text-gray-500 sm:items-center">
           <Sparkles className="size-4 text-primary-600" />
-          <span>Your book deserves another reader.</span>
+          <span className="min-w-0">Your book deserves another reader.</span>
         </div>
 
-        <Button type="submit" loading={createBook.isPending} className="w-full gap-2 sm:w-auto">
-          List my book
-          <ArrowRight className="size-4" />
-        </Button>
+        <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
+          {!hasWhatsapp && (
+            <p className="text-xs leading-relaxed text-gray-600 sm:max-w-xs sm:text-right">
+              Add a WhatsApp number to your{" "}
+              <a href="/profile" className="font-medium text-primary-700 underline">
+                profile
+              </a>{" "}
+              before listing a book.
+            </p>
+          )}
+          <Button
+            type="submit"
+            disabled={!hasWhatsapp}
+            loading={createBook.isPending}
+            className="w-full shrink-0 gap-2 sm:w-auto"
+          >
+            List my book
+            <ArrowRight className="size-4" />
+          </Button>
+        </div>
       </div>
     </form>
   );

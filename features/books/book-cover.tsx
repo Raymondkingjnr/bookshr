@@ -29,7 +29,7 @@ export function BookCover({ id, title, author, coverUrl }: BookCoverProps) {
         >
           <span className="absolute inset-y-0 left-2 w-1 bg-white/20" />
           <span className="absolute inset-0 bg-linear-to-br from-white/10 via-transparent to-black/20" />
-          <p className="relative line-clamp-4 text-lg leading-snug font-bold">{title}</p>
+          <p className="relative line-clamp-4 text-sm leading-snug font-bold">{title}</p>
           {author && <p className="relative line-clamp-2 text-xs text-white/80">{author}</p>}
         </div>
       )}

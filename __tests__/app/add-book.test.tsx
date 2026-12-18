@@ -23,7 +23,12 @@ vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
 const type = (label: RegExp, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 const pickCover = (file: File) => fireEvent.change(screen.getByLabelText(/Book cover/), { target: { files: [file] } });
-const submit = () => fireEvent.click(screen.getByRole("button", { name: "List my book" }));
+const submitButton = () => screen.getByRole("button", { name: "List my book" });
+// The button stays disabled until the profile (with its WhatsApp number) loads.
+const submit = async () => {
+  await waitFor(() => expect(submitButton().hasAttribute("disabled")).toBe(false));
+  fireEvent.click(submitButton());
+};
 
 const signIn = (state: "Lagos" | null) => {
   vi.mocked(authApi.getCurrentUser).mockResolvedValue({ id: "u1" } as never);
@@ -32,7 +37,13 @@ const signIn = (state: "Lagos" | null) => {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(authApi.getCurrentUser).mockResolvedValue(null);
+  // Listing needs a WhatsApp number on the profile.
+  vi.mocked(authApi.getCurrentUser).mockResolvedValue({ id: "u1" } as never);
+  vi.mocked(profilesApi.getProfile).mockResolvedValue({
+    id: "u1",
+    state: null,
+    phone_number: "0801 234 5678",
+  } as never);
 });
 
 describe("Add book page", () => {
@@ -42,7 +53,7 @@ describe("Add book page", () => {
     type(/Book title/, "  Purple Hibiscus ");
     type(/Author/, "Chimamanda Ngozi Adichie");
     type(/Lending period/, "21");
-    submit();
+    await submit();
 
     await waitFor(() => expect(router.push).toHaveBeenCalledWith("/"));
     expect(vi.mocked(api.createBook).mock.calls[0][0]).toEqual({
@@ -59,25 +70,37 @@ describe("Add book page", () => {
 
   it("uses the profile state when no state is picked", async () => {
     signIn("Lagos");
+    vi.mocked(profilesApi.getProfile).mockResolvedValue({
+      id: "u1",
+      full_name: "Ada Obi",
+      state: "Lagos",
+      phone_number: "0801 234 5678",
+    } as never);
     vi.mocked(api.createBook).mockResolvedValue({ id: "b4" });
     renderWithQuery(<AddBookForm />);
-    await screen.findByRole("option", { name: "Use my profile state (Lagos)" });
+    await screen.findByRole("option", { name: "Use my profile state (Lagos)", hidden: true });
     type(/Book title/, "Arrow of God");
     type(/Author/, "Achebe");
-    submit();
+    await submit();
     await waitFor(() => expect(api.createBook).toHaveBeenCalled());
     expect(vi.mocked(api.createBook).mock.calls[0][0]).toMatchObject({ state: "Lagos" });
   });
 
   it("saves the picked state over the profile state", async () => {
     signIn("Lagos");
+    vi.mocked(profilesApi.getProfile).mockResolvedValue({
+      id: "u1",
+      full_name: "Ada Obi",
+      state: "Lagos",
+      phone_number: "0801 234 5678",
+    } as never);
     vi.mocked(api.createBook).mockResolvedValue({ id: "b5" });
     renderWithQuery(<AddBookForm />);
-    await screen.findByRole("option", { name: "Use my profile state (Lagos)" });
+    await screen.findByRole("option", { name: "Use my profile state (Lagos)", hidden: true });
     type(/Book title/, "Arrow of God");
     type(/Author/, "Achebe");
     type(/^State/, "Kano");
-    submit();
+    await submit();
     await waitFor(() => expect(api.createBook).toHaveBeenCalled());
     expect(vi.mocked(api.createBook).mock.calls[0][0]).toMatchObject({ state: "Kano" });
   });
@@ -90,7 +113,7 @@ describe("Add book page", () => {
     type(/Author/, "Adichie");
     type(/Starting bid/, "2500");
     type(/Auction ends/, "2099-01-01T12:00");
-    submit();
+    await submit();
 
     await waitFor(() => expect(api.createBook).toHaveBeenCalled());
     expect(vi.mocked(api.createBook).mock.calls[0][0]).toMatchObject({
@@ -98,6 +121,19 @@ describe("Add book page", () => {
       start_bid: 2500,
       auction_ends_at: new Date("2099-01-01T12:00").toISOString(),
     });
+  });
+
+  it("requires a WhatsApp number before listing a book", async () => {
+    signIn(null);
+    renderWithQuery(<AddBookForm />);
+    type(/Book title/, "A book");
+    type(/Author/, "An author");
+
+    expect(await screen.findByText(/Add a WhatsApp number to your/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "profile" }).getAttribute("href")).toBe("/profile");
+    expect(submitButton().hasAttribute("disabled")).toBe(true);
+    fireEvent.click(submitButton());
+    expect(api.createBook).not.toHaveBeenCalled();
   });
 
   it("previews a picked cover, uploads it on submit and saves its URL", async () => {
@@ -112,7 +148,7 @@ describe("Add book page", () => {
 
     type(/Book title/, "Americanah");
     type(/Author/, "Adichie");
-    submit();
+    await submit();
     await waitFor(() => expect(api.createBook).toHaveBeenCalled());
     expect(vi.mocked(api.uploadCover).mock.calls[0][0]).toBe(file);
     expect(vi.mocked(api.createBook).mock.calls[0][0]).toMatchObject({
@@ -145,27 +181,27 @@ describe("Add book page", () => {
     pickCover(new File(["img"], "cover.png", { type: "image/png" }));
     type(/Book title/, "A book");
     type(/Author/, "An author");
-    submit();
+    await submit();
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Cover upload failed. Please try again."));
     expect(api.createBook).not.toHaveBeenCalled();
   });
 
-  it("rejects a past auction end time without calling the API", () => {
+  it("rejects a past auction end time without calling the API", async () => {
     renderWithQuery(<AddBookForm />);
     fireEvent.click(screen.getByLabelText(/Auction/));
     type(/Book title/, "Old book");
     type(/Author/, "Someone");
     type(/Starting bid/, "1000");
     type(/Auction ends/, "2000-01-01T12:00");
-    submit();
+    await submit();
 
     expect(screen.getByText("Choose a valid future date and time.")).toBeTruthy();
     expect(api.createBook).not.toHaveBeenCalled();
   });
 
-  it("shows required messages and makes no API call when empty", () => {
+  it("shows required messages and makes no API call when empty", async () => {
     renderWithQuery(<AddBookForm />);
-    submit();
+    await submit();
     expect(screen.getByText("Book title is required")).toBeTruthy();
     expect(screen.getByText("Author is required")).toBeTruthy();
     expect(api.createBook).not.toHaveBeenCalled();
@@ -176,7 +212,7 @@ describe("Add book page", () => {
     renderWithQuery(<AddBookForm />);
     type(/Book title/, "A book");
     type(/Author/, "An author");
-    submit();
+    await submit();
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Your session has expired. Please sign in again."));
     expect(router.push).not.toHaveBeenCalled();
   });

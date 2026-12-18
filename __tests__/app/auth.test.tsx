@@ -94,17 +94,17 @@ describe("Signup page", () => {
     );
   });
 
-  it("requires a state", () => {
+  it("requires a state and a WhatsApp number", () => {
     renderWithQuery(<SignupForm />);
     fireEvent.click(screen.getByRole("button", { name: "Create account" }));
     expect(screen.getByText("State is required")).toBeTruthy();
-    expect(screen.queryByText("Phone / WhatsApp is required")).toBeNull();
+    expect(screen.getByText("Phone / WhatsApp is required")).toBeTruthy();
     expect(api.signUp).not.toHaveBeenCalled();
   });
 
   it("lists every Nigerian state", () => {
     renderWithQuery(<SignupForm />);
-    expect(screen.getByRole("option", { name: "FCT" })).toBeTruthy();
-    expect(screen.getAllByRole("option")).toHaveLength(38); // 37 + placeholder
+    expect(screen.getByRole("option", { name: "FCT", hidden: true })).toBeTruthy();
+    expect(screen.getAllByRole("option", { hidden: true })).toHaveLength(38); // 37 + placeholder
   });
 });

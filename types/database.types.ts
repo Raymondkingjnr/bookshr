@@ -377,6 +377,82 @@ export type Database = {
           },
         ]
       }
+      notifications: {
+        Row: {
+          actor_id: string | null
+          book_id: string | null
+          created_at: string
+          exchange_id: string | null
+          id: string
+          read_at: string | null
+          type: Database["public"]["Enums"]["notification_type"]
+          user_id: string
+        }
+        Insert: {
+          actor_id?: string | null
+          book_id?: string | null
+          created_at?: string
+          exchange_id?: string | null
+          id?: string
+          read_at?: string | null
+          type: Database["public"]["Enums"]["notification_type"]
+          user_id: string
+        }
+        Update: {
+          actor_id?: string | null
+          book_id?: string | null
+          created_at?: string
+          exchange_id?: string | null
+          id?: string
+          read_at?: string | null
+          type?: Database["public"]["Enums"]["notification_type"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "book_listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "books"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_exchange_id_fkey"
+            columns: ["exchange_id"]
+            isOneToOne: false
+            referencedRelation: "exchange_details"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_exchange_id_fkey"
+            columns: ["exchange_id"]
+            isOneToOne: false
+            referencedRelation: "exchanges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -707,6 +783,13 @@ export type Database = {
         | "Yobe"
         | "Zamfara"
         | "FCT"
+      notification_type:
+        | "exchange_requested"
+        | "exchange_accepted"
+        | "exchange_declined"
+        | "bid_placed"
+        | "auction_won"
+        | "auction_sold"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -882,6 +965,14 @@ export const Constants = {
         "Yobe",
         "Zamfara",
         "FCT",
+      ],
+      notification_type: [
+        "exchange_requested",
+        "exchange_accepted",
+        "exchange_declined",
+        "bid_placed",
+        "auction_won",
+        "auction_sold",
       ],
     },
   },

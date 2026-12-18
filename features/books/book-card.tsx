@@ -17,14 +17,18 @@ export function useOwnerLocation(ownerState: string | null) {
   return me && !me.state ? "Add your state to see location" : "Location not added";
 }
 
+function AuctionTime({ endsAt }: { endsAt: string }) {
+  const left = timeLeft(endsAt);
+  if (left === "Ended") return <span className="text-xs text-gray-500">Auction ended</span>;
+  return <span className="text-xs font-medium text-accent-700">Ends in {left}</span>;
+}
+
 function ListingMeta({ book }: { book: BookListing }) {
   if (book.listing_type === "auction") {
     return (
       <>
         <span className={`${badge} bg-accent-100 text-accent-700`}>Auction</span>
-        {book.auction_ends_at && (
-          <span className="text-xs font-medium text-accent-700">Ends in {timeLeft(book.auction_ends_at)}</span>
-        )}
+        {book.auction_ends_at && <AuctionTime endsAt={book.auction_ends_at} />}
       </>
     );
   }
@@ -57,9 +61,9 @@ export function BookCard({ book }: { book: BookListing }) {
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <ListingMeta book={book} />
       </div>
-      <h3 className="mt-2 line-clamp-2 text-base font-medium text-gray-900">{title}</h3>
-      {book.author && <p className="mt-0.5 line-clamp-1 text-sm text-gray-500">{book.author}</p>}
-      <div className="mt-auto flex items-center justify-between gap-2 pt-3 text-xs text-gray-500">
+      <h3 className="mt-2 line-clamp-2 text-sm font-medium text-gray-900">{title}</h3>
+      {book.author && <p className="mt-0.5 line-clamp-1 text-xs text-gray-500">{book.author}</p>}
+      <div className="mt-auto flex items-center justify-between gap-2 pt-3 text-[11px] text-gray-500">
         <span className="flex min-w-0 items-center gap-1">
           <MapPin aria-hidden className="size-3.5 shrink-0" />
           <span className="truncate">{location}</span>

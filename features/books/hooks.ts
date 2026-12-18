@@ -5,6 +5,7 @@ import type { Database } from "@/types/database.types";
 import {
   BOOKS_PAGE_SIZE,
   createBook,
+  deleteBook,
   getAvailableBookCount,
   getBids,
   getBook,
@@ -13,9 +14,11 @@ import {
   getMyBooks,
   getSwapListings,
   placeBid,
+  updateBook,
   uploadCover,
   withdrawBook,
   type BookFilters,
+  type BookUpdate,
   type NewBook,
 } from "./api";
 
@@ -99,6 +102,32 @@ export function useWithdrawBook(bookId: string) {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: bookKeys.all });
       toast.success("Listing withdrawn");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+}
+
+export function useUpdateBook(bookId: string, successMessage = "Book updated") {
+  const qc = useQueryClient();
+  return useMutation({
+    // Upload only on submit, like useCreateBook, so a cancelled edit leaves no orphaned image.
+    mutationFn: async ({ cover, ...changes }: BookUpdate & { cover?: File | null }) =>
+      updateBook(bookId, cover ? { ...changes, cover_url: await uploadCover(cover) } : changes),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: bookKeys.all });
+      toast.success(successMessage);
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+}
+
+export function useDeleteBook(bookId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => deleteBook(bookId),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: bookKeys.all });
+      toast.success("Book deleted");
     },
     onError: (e: Error) => toast.error(e.message),
   });

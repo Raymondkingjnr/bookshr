@@ -7,7 +7,7 @@ export type SignInInput = { email: string; password: string };
 export type SignUpInput = SignInInput & {
   fullName: string;
   state: NigerianState;
-  phone?: string;
+  phone: string;
 };
 
 const callbackUrl = (next: string) => `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
@@ -38,7 +38,7 @@ export async function signUp({ fullName, email, password, state, phone }: SignUp
     password,
     options: {
       emailRedirectTo: callbackUrl(next),
-      data: { full_name: fullName.trim(), state, phone_number: phone?.trim() || null },
+      data: { full_name: fullName.trim(), state, phone_number: phone.trim() },
     },
   });
   if (error) throw error;

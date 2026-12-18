@@ -20,11 +20,11 @@ export function SiteFooter() {
           <Logo tone="light" />
           <p className="mt-4 text-sm text-white/70">Swap, bid on and talk about books with readers near you.</p>
         </div>
-        <div className="grid grid-cols-2 gap-10 sm:gap-16">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 sm:gap-16">
           {COLUMNS.map((col) => (
             <div key={col.title}>
               <p className="text-sm font-bold">{col.title}</p>
-              <ul className="mt-4 flex gap-7 space-y-3">
+              <ul className="mt-4 flex flex-wrap gap-x-7 gap-y-3 sm:flex-col sm:gap-0 sm:space-y-3">
                 {col.links.map((link) => (
                   <li key={link.href}>
                     <Link href={link.href} className="text-sm text-white/70 transition-colors hover:text-white">
@@ -37,8 +37,8 @@ export function SiteFooter() {
           ))}
         </div>
       </div>
-      <div className="border-t-(length:--border-width-default) border-white/10">
-        <p className="mx-auto max-w-7xl px-4 py-6 text-xs text-white/60 sm:px-6 lg:px-8">
+      <div className="border-t-(length:--border-width-default) border-white/10 text-center">
+        <p className="mx-auto px-4 py-6 text-xs text-white/60 sm:px-6 lg:px-8">
           Meet in safe, public places for every swap.
         </p>
       </div>

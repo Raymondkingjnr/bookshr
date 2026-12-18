@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import * as authApi from "@/features/auth/api";
 import * as booksApi from "@/features/books/api";
 import * as clubsApi from "@/features/clubs/api";
+import * as notificationsApi from "@/features/notifications/api";
 import * as profilesApi from "@/features/profiles/api";
 import type { BookListing } from "@/features/books/api";
 import type { ClubOverview } from "@/features/clubs/api";
@@ -16,6 +17,7 @@ import { renderWithQuery } from "../test-utils";
 vi.mock("@/features/auth/api");
 vi.mock("@/features/books/api");
 vi.mock("@/features/clubs/api");
+vi.mock("@/features/notifications/api");
 vi.mock("@/features/profiles/api");
 const router = { replace: vi.fn(), refresh: vi.fn() };
 vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => router }));
@@ -53,6 +55,8 @@ const signOut = () => vi.mocked(authApi.getCurrentUser).mockResolvedValue(null);
 beforeEach(() => {
   vi.clearAllMocks();
   signOut();
+  vi.mocked(notificationsApi.getUnreadCount).mockResolvedValue(0);
+  vi.mocked(notificationsApi.subscribeToNotifications).mockReturnValue(() => {});
 });
 
 describe("Auctions section", () => {
@@ -150,6 +154,8 @@ describe("Header and hero", () => {
     renderWithQuery(<SiteHeader />);
     expect(await screen.findByRole("link", { name: "Sign in" })).toBeTruthy();
     expect(screen.getByRole("link", { name: /List a book/ }).getAttribute("href")).toBe("/login?next=%2F");
+    expect(screen.queryByRole("button", { name: /Notifications/ })).toBeNull();
+    expect(notificationsApi.getUnreadCount).not.toHaveBeenCalled();
   });
 
   it("signed in: List a book opens the form and the initials open a Profile / Log out menu", async () => {
@@ -157,6 +163,7 @@ describe("Header and hero", () => {
     renderWithQuery(<SiteHeader />);
     const avatar = await screen.findByRole("button", { name: "Account menu" });
     expect(avatar.textContent).toBe("AO");
+    expect(screen.getByRole("button", { name: "Notifications" })).toBeTruthy();
     expect(screen.getByRole("link", { name: /List a book/ }).getAttribute("href")).toBe("/books/new");
     expect(screen.queryByRole("menu")).toBeNull();
 
