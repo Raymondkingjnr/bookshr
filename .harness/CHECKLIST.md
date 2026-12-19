@@ -139,7 +139,7 @@ Next tier: add `server-only` to server files; validate env and inputs with Zod i
 - [x] Git repository — on `main`; no remote yet (Top fix 1)
 - [x] CI workflow — `.github/workflows/ci.yml`
 - [x] PR template with change-receipt sections — `.github/pull_request_template.md`
-- [x] Dependabot — `.github/dependabot.yml` (weekly npm, grouped minor/patch; monthly Actions)
+- [ ] Dependabot — removed 2026-12-18 at owner request; updates are manual
 - [x] Push, force-push and release rules — `AGENTS.md`
 
 ## Other findings

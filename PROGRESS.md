@@ -15,6 +15,7 @@ Durable state for agents and humans. Keep it short; newest first in each section
 - 2026-12-18 — Auction notifications are also trigger-written: `bids_after_insert_notify` tells the owner about each bid; `books_after_winner_notify` fires when `close_ended_auctions` (pg_cron, every minute) sets `winner_id` and tells winner + owner. `notifications.exchange_id` is now nullable with a `book_id` column (one of the two required).
 - 2026-12-16 — Notifications are written by a Postgres trigger on `exchanges` (`notify_exchange_change`, SECURITY DEFINER), not by the client, so every request/accept/reject path (including the auto-declines in `respond_to_exchange`) is covered. Clients can only read their own rows and set `read_at` (RLS + column grant). Live delivery uses Supabase Realtime on `public.notifications`.
 - 2026-12-10 — Git initialised on `main` (no remote yet). Added Husky + lint-staged pre-commit, GitHub Actions CI, PR template (change-receipt sections) and Dependabot.
+- 2026-12-18 — Removed Dependabot (`.github/dependabot.yml`); dependency updates are manual.
 - 2026-12-10 — Added Prettier with `prettier-plugin-tailwindcss`; settings match the existing style (double quotes, semicolons, ~120-char lines). `.claude/`, `.agents/`, generated types and the lockfile are ignored.
 - 2026-12-10 — `test` script changed from watch mode to `vitest run` so agents and CI don't hang.
 - 2026-12-10 — Added an agent harness (AGENTS.md, CLAUDE.md, .harness/, harness-* skills). `bookshr-conventions` stays the authority for project conventions.

@@ -30,7 +30,7 @@ function Section({ id, title, subtitle, link, children }: SectionProps) {
     >
       <div className="mb-6 flex items-end justify-between gap-4">
         <div>
-          <h2 id={headingId} className="text-2xl font-bold tracking-tight text-gray-900">
+          <h2 id={headingId} className="text-base font-bold tracking-tight text-gray-900 md:text-xl">
             {title}
           </h2>
           <p className="mt-1 text-sm text-gray-500">{subtitle}</p>

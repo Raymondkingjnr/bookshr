@@ -1,6 +1,6 @@
 import Image from "next/image";
-import { Logo } from "@/components/logo";
 import authImg from "@/asset/auth-img.jpg";
+import { LogoIcon } from "@/asset/icons/logo";
 
 // Stepped "bookshelf" silhouette: flat on the right, rounded tabs reaching left at different depths.
 const SHELF_PATH =
@@ -10,7 +10,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
   return (
     <div className="grid min-h-screen flex-1 bg-cream-50 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
       <div className="flex flex-col px-6 py-8 sm:px-12 lg:px-16">
-        <Logo />
+        <LogoIcon size={20} />
 
         <main className="flex flex-1 items-center justify-center py-10">
           <div className="w-full max-w-sm">{children}</div>
