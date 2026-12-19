@@ -30,9 +30,14 @@ export function ProfileForm({ profile, userId, onDone }: { profile: Profile; use
         <h2 id="edit-profile-heading" className="text-lg font-bold">
           Edit profile
         </h2>
-        <Button variant="secondary" aria-label="Close" onClick={onDone} className="size-9 rounded-full border-0 p-0">
-          <X aria-hidden className="size-4" />
-        </Button>
+
+        <button
+          aria-label="Close"
+          onClick={onDone}
+          className="grid h-7 w-7 place-content-center rounded-full border-0 bg-gray-200 p-0"
+        >
+          <X size={16} strokeWidth={2.9} />
+        </button>
       </div>
 
       <Input

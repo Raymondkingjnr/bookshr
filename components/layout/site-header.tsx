@@ -5,12 +5,12 @@ import Link from "next/link";
 import { LogOut, Plus, Search, UserRound } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Logo } from "@/components/logo";
 import { AuthLink } from "@/features/auth/auth-link";
 import { useSignOut } from "@/features/auth/hooks";
 import { NotificationBell } from "@/features/notifications/notification-bell";
 import { useMyProfile } from "@/features/profiles/hooks";
 import { initials } from "@/lib/format";
+import { LogoIcon } from "@/asset/icons/logo";
 
 const NAV = [
   { href: "/books", label: "Books" },
@@ -54,7 +54,7 @@ function AccountMenu({ label }: { label: string }) {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex size-9 items-center justify-center rounded-full bg-primary-50 text-sm font-bold text-primary-600 ring-2 ring-white transition hover:ring-primary-500 focus-visible:ring-primary-500 focus-visible:outline-none"
+        className="flex size-7 items-center justify-center rounded-full bg-primary-50 text-base font-extrabold text-primary-600 ring-2 ring-white transition hover:ring-primary-500 focus-visible:ring-primary-500 focus-visible:outline-none"
       >
         {label}
       </button>
@@ -94,7 +94,9 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b-(length:--border-width-default) border-gray-100 bg-white/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-[1800px] items-center gap-6 px-4 sm:px-6 lg:px-8">
-        <Logo />
+        <Link href="/" className="flex items-center gap-2">
+          <LogoIcon />
+        </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
           {NAV.map((item) => (

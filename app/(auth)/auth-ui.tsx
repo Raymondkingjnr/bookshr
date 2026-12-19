@@ -4,8 +4,8 @@ import { Button } from "@/components/ui/button";
 export function AuthHeading({ title, subtitle }: { title: string; subtitle: string }) {
   return (
     <div className="mb-8">
-      <h1 className="text-4xl font-bold tracking-tight text-gray-900">{title}</h1>
-      <p className="mt-2 text-base text-gray-500">{subtitle}</p>
+      <h1 className="text-2xl font-extrabold tracking-tight text-gray-900">{title}</h1>
+      <p className="mt-2 text-sm text-gray-500">{subtitle}</p>
     </div>
   );
 }

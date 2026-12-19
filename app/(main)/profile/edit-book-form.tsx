@@ -24,9 +24,14 @@ function FormHeader({ id, title, onClose }: { id: string; title: string; onClose
       <h2 id={id} className="text-lg font-bold">
         {title}
       </h2>
-      <Button variant="secondary" aria-label="Close" onClick={onClose} className="size-9 rounded-full border-0 p-0">
-        <X aria-hidden className="size-4" />
-      </Button>
+
+      <button
+        aria-label="Close"
+        onClick={onClose}
+        className="grid h-7 w-7 place-content-center rounded-full border-0 bg-gray-200 p-0"
+      >
+        <X size={16} strokeWidth={2.9} />
+      </button>
     </div>
   );
 }

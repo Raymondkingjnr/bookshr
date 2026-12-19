@@ -78,12 +78,12 @@ export function BookDetail() {
         <div className="flex flex-col gap-6">
           <div>
             <StatusBadges book={book} />
-            <h1 className="mt-3 text-3xl font-bold tracking-tight text-gray-900">{title}</h1>
-            {book.author && <p className="mt-1 text-base text-gray-500">by {book.author}</p>}
+            <h1 className="mt-3 text-lg font-bold tracking-tight text-gray-900">{title}</h1>
+            {book.author && <p className="mt-1 text-sm text-gray-500">by {book.author}</p>}
           </div>
 
           {book.status === "withdrawn" ? (
-            <p className="text-sm text-gray-500">This listing has been withdrawn by its owner.</p>
+            <p className="text-xs text-gray-500">This listing has been withdrawn by its owner.</p>
           ) : book.listing_type === "auction" ? (
             <AuctionPanel book={book} isOwner={isOwner} userId={user?.id} />
           ) : (

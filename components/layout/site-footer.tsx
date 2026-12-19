@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Logo } from "@/components/logo";
+import { LogoIcon } from "@/asset/icons/logo";
 
 const COLUMNS = [
   {
@@ -17,7 +17,7 @@ export function SiteFooter() {
     <footer className="bg-primary-600 text-white">
       <div className="mx-auto flex max-w-[1800px] flex-col gap-10 px-4 py-5 sm:px-6 md:flex-row md:justify-between lg:px-8">
         <div className="max-w-xs">
-          <Logo tone="light" />
+          <LogoIcon fill="#fff" />
           <p className="mt-4 text-sm text-white/70">Swap, bid on and talk about books with readers near you.</p>
         </div>
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 sm:gap-16">
